@@ -29,7 +29,7 @@ const products: Product[] = [
     label: 'Home',
     icon: '♨',
     points: ['A considered countertop addition', 'For coffee and tea moments'],
-    url: amazonProduct('B07T1CH2HH'),
+    url: 'https://link.amazon/B03uyINHi',
     keywords: 'cosori gooseneck electric kettle coffee tea kitchen',
   },
   {
