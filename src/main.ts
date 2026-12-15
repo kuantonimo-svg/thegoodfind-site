@@ -1,5 +1,6 @@
 import './styles.css';
 import './pages.css';
+import { articles, blogIndexIntro, type Article } from './blog';
 
 type Category = 'home' | 'outdoor' | 'garden' | 'lifestyle';
 type Product = {
@@ -390,13 +391,131 @@ function birdFeederPage(): string {
   );
 }
 
+
+const SITE_NAME = 'The Good Find';
+const DEFAULT_TITLE = 'The Good Find | Thoughtful Finds for Everyday Living';
+const DEFAULT_DESCRIPTION =
+  'A thoughtfully curated collection for home, outdoor living, garden and lifestyle. Discover useful finds and shop with confidence.';
+
+function setMeta(selector: string, attr: string, value: string): void {
+  let el = document.head.querySelector<HTMLMetaElement>(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    const m = selector.match(/\[(name|property)="([^"]+)"\]/);
+    if (m) el.setAttribute(m[1], m[2]);
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attr, value);
+}
+
+function setPageMeta(title: string, description: string, image?: string): void {
+  document.title = title;
+  setMeta('meta[name="description"]', 'content', description);
+  setMeta('meta[property="og:title"]', 'content', title);
+  setMeta('meta[property="og:description"]', 'content', description);
+  setMeta('meta[property="og:type"]', 'content', image ? 'article' : 'website');
+  if (image) setMeta('meta[property="og:image"]', 'content', window.location.origin + image);
+}
+
+function productByName(name: string): Product | undefined {
+  return products.find(product => product.name === name);
+}
+
+function blogIndexPage(): string {
+  const cards = articles
+    .map(
+      article =>
+        '<a class="blog-card" href="#/blog/' +
+        article.slug +
+        '"><img src="' +
+        article.image +
+        '" alt="' +
+        article.imageAlt +
+        '" loading="lazy" /><div class="blog-card-body"><p class="blog-kicker">' +
+        article.category +
+        ' · ' +
+        article.readMinutes +
+        ' min read</p><h2>' +
+        article.title +
+        '</h2><p>' +
+        article.description +
+        '</p><span class="blog-more">Read the guide →</span></div></a>',
+    )
+    .join('');
+  return (
+    '<p class="crumbs"><a href="#top">The Good Find</a> / Blog</p>' +
+    '<h1>The Good Find Journal</h1><hr class="gold-line" />' +
+    '<p class="lede">' +
+    blogIndexIntro +
+    '</p><div class="blog-grid">' +
+    cards +
+    '</div>' +
+    disclosureLine +
+    pageLinks
+  );
+}
+
+function articlePage(article: Article): string {
+  const sections = article.sections
+    .map(
+      section =>
+        '<h2>' +
+        section.heading +
+        '</h2>' +
+        section.paragraphs.map(text => '<p>' + text + '</p>').join('') +
+        (section.list ? '<ul>' + section.list.map(item => '<li>' + item + '</li>').join('') + '</ul>' : ''),
+    )
+    .join('');
+  const cards = article.productNames
+    .map(productByName)
+    .filter((product): product is Product => Boolean(product))
+    .map(productCard)
+    .join('');
+  const others = articles
+    .filter(other => other.slug !== article.slug)
+    .map(other => '<a href="#/blog/' + other.slug + '">' + other.title + '</a>')
+    .join('');
+  return (
+    '<p class="crumbs"><a href="#top">The Good Find</a> / <a href="#/blog">Blog</a> / ' +
+    article.category +
+    '</p><article class="article"><h1>' +
+    article.title +
+    '</h1><p class="article-meta">' +
+    article.category +
+    ' · ' +
+    article.published +
+    ' · ' +
+    article.readMinutes +
+    ' min read</p><hr class="gold-line" />' +
+    '<div class="callout callout-top"><strong>Affiliate disclosure.</strong> This page contains affiliate links. As an Amazon Associate I earn from qualifying purchases.</div>' +
+    '<img class="article-image" src="' +
+    article.image +
+    '" alt="' +
+    article.imageAlt +
+    '" />' +
+    '<p class="lede">' +
+    article.intro +
+    '</p>' +
+    sections +
+    '<h2>' +
+    article.productHeading +
+    '</h2><div class="page-grid article-products">' +
+    cards +
+    '</div></article>' +
+    disclosureLine +
+    '<h2>More from the journal</h2><div class="page-links">' +
+    others +
+    '<a href="#/blog">All articles</a></div>'
+  );
+}
+
 function route(): void {
   if (!view || !mainContent) return;
   const hash = window.location.hash;
   if (!hash.startsWith('#/')) {
     view.hidden = true;
     mainContent.hidden = false;
-    document.title = 'The Good Find | Thoughtful Finds for Everyday Living';
+    setPageMeta(DEFAULT_TITLE, DEFAULT_DESCRIPTION);
     if (hash.length > 1) {
       const target = document.getElementById(hash.slice(1));
       if (target) target.scrollIntoView();
@@ -406,7 +525,19 @@ function route(): void {
   const path = hash.slice(2).replace(/\/$/, '');
   let html = '';
   let title = 'The Good Find';
-  if (path === 'worth-discovering') {
+  let description = DEFAULT_DESCRIPTION;
+  let image: string | undefined;
+  const article = path.startsWith('blog/') ? articles.find(item => 'blog/' + item.slug === path) : undefined;
+  if (path === 'blog') {
+    html = blogIndexPage();
+    title = 'The Good Find Journal | ' + SITE_NAME;
+    description = blogIndexIntro;
+  } else if (article) {
+    html = articlePage(article);
+    title = article.title + ' | ' + SITE_NAME;
+    description = article.description;
+    image = article.image;
+  } else if (path === 'worth-discovering') {
     html = worthPage();
     title = 'Worth Discovering | The Good Find';
   } else if (path === 'worth-discovering/smart-bird-feeder') {
@@ -421,7 +552,7 @@ function route(): void {
   view.innerHTML = html;
   view.hidden = false;
   mainContent.hidden = true;
-  document.title = title;
+  setPageMeta(title, description, image);
   window.scrollTo(0, 0);
 }
 
