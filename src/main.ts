@@ -72,7 +72,7 @@ const products: Product[] = [
     label: 'Outdoor Living',
     icon: '♨',
     points: ['Made for backyard gatherings', 'A cozy focal point outdoors'],
-    url: amazonProduct('B0B7BFJ5Y6'),
+    url: 'https://link.amazon/B07UlPQu5',
     keywords: 'solo stove bonfire smokeless fire pit patio backyard wood burning',
   },
   {
