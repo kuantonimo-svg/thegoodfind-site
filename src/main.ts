@@ -60,7 +60,7 @@ const products: Product[] = [
     label: 'Outdoor Living',
     icon: '✿',
     points: ['A smart feeder with a built-in camera', 'A reason to pause and watch'],
-    url: amazonProduct('B0DJ6RQRD4'),
+    url: 'https://link.amazon/B0eRioYZt',
     keywords: 'bird feeder backyard garden outdoor birdwatching',
     featured: true,
     id: 'bird-feeder',
