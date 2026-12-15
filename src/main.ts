@@ -122,7 +122,7 @@ const products: Product[] = [
     label: 'Lifestyle',
     icon: '◇',
     points: ['Helps organize travel essentials', 'Useful for trips big and small'],
-    url: amazonProduct('B08S35399Y'),
+    url: 'https://link.amazon/B0dSp1DGs',
     keywords: 'packing cubes luggage organizer suitcase travel',
   },
   {
