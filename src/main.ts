@@ -102,7 +102,7 @@ const products: Product[] = [
     label: 'Garden',
     icon: '❀',
     points: ['A defined growing space', 'For flowers, herbs or vegetables'],
-    url: amazonProduct('B0GQRTC4RL'),
+    url: 'https://link.amazon/B0c8KOzYq',
     keywords: 'raised garden bed galvanized planter vegetable herbs flowers',
   },
   {
