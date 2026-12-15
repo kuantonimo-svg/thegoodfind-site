@@ -8,7 +8,8 @@ type Product = {
   blurb: string;
   category: Category;
   label: string;
-  icon: string;
+  /** Optional true product photo (e.g. Amazon SiteStripe image-only link). Falls back to an editorial scene photo. */
+  imageUrl?: string;
   points: string[];
   url: string;
   keywords: string;
@@ -22,13 +23,38 @@ const amazonSearch = (query: string) =>
 const amazonProduct = (asin: string) =>
   'https://www.amazon.com/dp/' + asin + '?tag=' + TAG;
 
+// Editorial scene photography (not product shots). Each category cycles through
+// crops of its photo so neighbouring cards do not look identical.
+const scenePhotos: Record<Category, Array<{ src: string; pos: string }>> = {
+  home: [
+    { src: '/resources/home-farmhouse-living-room.webp', pos: '20% 50%' },
+    { src: '/resources/home-farmhouse-living-room.webp', pos: '80% 50%' },
+    { src: '/resources/lifestyle-kitchen-workspace.webp', pos: '30% 50%' },
+  ],
+  outdoor: [
+    { src: '/resources/outdoor-farmhouse-porch.webp', pos: '25% 50%' },
+    { src: '/resources/garden-firepit.webp', pos: '50% 50%' },
+    { src: '/resources/outdoor-farmhouse-porch.webp', pos: '80% 50%' },
+  ],
+  garden: [
+    { src: '/resources/garden-firepit.webp', pos: '15% 50%' },
+    { src: '/resources/outdoor-farmhouse-porch.webp', pos: '60% 60%' },
+    { src: '/resources/garden-firepit.webp', pos: '90% 50%' },
+  ],
+  lifestyle: [
+    { src: '/resources/lifestyle-kitchen-workspace.webp', pos: '20% 50%' },
+    { src: '/resources/lifestyle-kitchen-workspace.webp', pos: '55% 50%' },
+    { src: '/resources/lifestyle-kitchen-workspace.webp', pos: '90% 50%' },
+    { src: '/resources/home-farmhouse-living-room.webp', pos: '50% 60%' },
+  ],
+};
+
 const products: Product[] = [
   {
     name: 'Cosori gooseneck electric kettle',
     blurb: 'A simple upgrade for a slower, more intentional coffee or tea ritual.',
     category: 'home',
     label: 'Home',
-    icon: '♨',
     points: ['A considered countertop addition', 'For coffee and tea moments'],
     url: 'https://link.amazon/B03uyINHi',
     keywords: 'cosori gooseneck electric kettle coffee tea kitchen',
@@ -38,7 +64,6 @@ const products: Product[] = [
     blurb: 'Thoughtful task lighting for a desk, reading nook or quiet corner.',
     category: 'home',
     label: 'Home',
-    icon: '✧',
     points: ['Flexible task lighting', 'A simple finishing touch'],
     url: 'https://link.amazon/B09oaZXCI',
     keywords: 'lepower led desk lamp reading light home office',
@@ -48,7 +73,6 @@ const products: Product[] = [
     blurb: 'A practical helper for quick cleanups and everyday resets.',
     category: 'home',
     label: 'Home',
-    icon: '⌂',
     points: ['Made for everyday tidying', 'A useful home essential'],
     url: 'https://link.amazon/B0dAQkuq6',
     keywords: 'cordless stick vacuum cleaning tidy floors',
@@ -58,7 +82,6 @@ const products: Product[] = [
     blurb: 'Invite a little more nature into the everyday view from your window.',
     category: 'outdoor',
     label: 'Outdoor Living',
-    icon: '✿',
     points: ['A smart feeder with a built-in camera', 'A reason to pause and watch'],
     url: 'https://link.amazon/B0eRioYZt',
     keywords: 'bird feeder backyard garden outdoor birdwatching',
@@ -70,7 +93,6 @@ const products: Product[] = [
     blurb: 'A wood-burning fire pit for evenings on the patio or around the backyard.',
     category: 'outdoor',
     label: 'Outdoor Living',
-    icon: '♨',
     points: ['Made for backyard gatherings', 'A cozy focal point outdoors'],
     url: 'https://link.amazon/B07UlPQu5',
     keywords: 'solo stove bonfire smokeless fire pit patio backyard wood burning',
@@ -80,7 +102,6 @@ const products: Product[] = [
     blurb: 'A warm finishing touch for a porch, patio or outdoor table.',
     category: 'outdoor',
     label: 'Outdoor Living',
-    icon: '♧',
     points: ['Adds a welcoming glow', 'Lovely for outdoor gatherings'],
     url: 'https://link.amazon/B00hwsFaz',
     keywords: 'solar glass lantern outdoor patio porch lighting',
@@ -90,7 +111,6 @@ const products: Product[] = [
     blurb: 'A simple way to bring a soft glow to garden paths and borders.',
     category: 'garden',
     label: 'Garden',
-    icon: '☼',
     points: ['8 pack in cool white with 3 heights', 'IP65 rated per the listing'],
     url: 'https://link.amazon/B0cRYxBcX',
     keywords: 'solar pathway lights outdoor garden landscaping yard cool white ip65',
@@ -100,7 +120,6 @@ const products: Product[] = [
     blurb: 'Create a dedicated spot for herbs, flowers or seasonal vegetables.',
     category: 'garden',
     label: 'Garden',
-    icon: '❀',
     points: ['A defined growing space', 'For flowers, herbs or vegetables'],
     url: 'https://link.amazon/B0c8KOzYq',
     keywords: 'raised garden bed galvanized planter vegetable herbs flowers',
@@ -110,7 +129,6 @@ const products: Product[] = [
     blurb: 'A tidy set of hand tools for planting, weeding and everyday garden care.',
     category: 'garden',
     label: 'Garden',
-    icon: '✂',
     points: ['Hand tools in one carry bag', 'Handy for beds and planters'],
     url: 'https://link.amazon/B0cWn9ukr',
     keywords: 'garden tool set hand tools trowel gardening gift',
@@ -120,7 +138,6 @@ const products: Product[] = [
     blurb: 'Bring a little order to a suitcase, weekend bag or carry-on.',
     category: 'lifestyle',
     label: 'Lifestyle',
-    icon: '◇',
     points: ['Helps organize travel essentials', 'Useful for trips big and small'],
     url: 'https://link.amazon/B0dSp1DGs',
     keywords: 'packing cubes luggage organizer suitcase travel',
@@ -130,7 +147,6 @@ const products: Product[] = [
     blurb: 'An easy everyday companion for the desk, the gym and the road.',
     category: 'lifestyle',
     label: 'Lifestyle',
-    icon: '○',
     points: ['Reusable everyday essential', 'Easy to bring along'],
     url: 'https://link.amazon/B023xhpvn',
     keywords: 'owala freesip insulated stainless steel water bottle reusable hydration',
@@ -140,7 +156,6 @@ const products: Product[] = [
     blurb: 'A simple way to start a smart home setup with lamps and small appliances.',
     category: 'lifestyle',
     label: 'Lifestyle',
-    icon: '⚡',
     points: ['15A, WiFi and Bluetooth, 2-in-1 design', 'An easy smart home starter'],
     url: 'https://link.amazon/B00Pts73c',
     keywords: 'govee dual smart plug 4 pack wifi bluetooth outlet smart home',
@@ -150,7 +165,6 @@ const products: Product[] = [
     blurb: 'Over-ear headphones for commutes, calls and quiet moments.',
     category: 'lifestyle',
     label: 'Lifestyle',
-    icon: '♫',
     points: ['40-hour battery per the listing', 'Active noise cancelling per the listing'],
     url: 'https://link.amazon/B057lh0oH',
     keywords: 'beats studio pro over-ear headphones anc noise cancelling bluetooth audio travel',
@@ -192,19 +206,35 @@ filters.innerHTML = categories
   )
   .join('');
 
-function productCard(product: Product): string {
+function productArt(product: Product, index: number): string {
+  const inCategory = products.filter(p => p.category === product.category);
+  const scenes = scenePhotos[product.category];
+  const scene = scenes[inCategory.indexOf(product) % scenes.length];
+  const real = Boolean(product.imageUrl);
+  // Real product photos get the product name as alt text; scene photos are decorative.
+  return (
+    '<div class="product-art art-' +
+    product.category +
+    (real ? ' has-product-photo' : '') +
+    '"><img src="' +
+    (product.imageUrl || scene.src) +
+    '" alt="' +
+    (real ? product.name.replace(/"/g, '&quot;') : '') +
+    '" width="1400" height="788" loading="lazy" decoding="async" style="object-position:' +
+    scene.pos +
+    '"><span class="product-category">' +
+    product.label +
+    '</span></div>'
+  );
+}
+
+function productCard(product: Product, index: number): string {
   const points = product.points.map(point => '<li>' + point + '</li>').join('');
   return (
     '<article class="product-card"' +
     (product.id ? ' id="' + product.id + '"' : '') +
     '>' +
-    '<div class="product-art art-' +
-    product.category +
-    '"><span class="product-category">' +
-    product.label +
-    '</span><span class="product-symbol" aria-hidden="true">' +
-    product.icon +
-    '</span></div>' +
+    productArt(product, index) +
     '<div class="product-content"><p class="product-kicker">THE GOOD FIND EDIT</p><h3>' +
     product.name +
     '</h3><p class="product-description">' +
@@ -238,7 +268,7 @@ function render(): void {
     visible = visible.slice().sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  grid.innerHTML = visible.map(productCard).join('');
+  grid.innerHTML = visible.map((p, i) => productCard(p, i)).join('');
   empty.hidden = visible.length > 0;
   count.hidden = visible.length === 0;
   count.textContent =
