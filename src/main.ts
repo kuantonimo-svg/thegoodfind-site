@@ -86,14 +86,14 @@ const products: Product[] = [
     keywords: 'solar glass lantern outdoor patio porch lighting',
   },
   {
-    name: 'DenicMic solar pathway lights, 10 pack',
+    name: 'Solar pathway lights, 8 pack, cool white',
     blurb: 'A simple way to bring a soft glow to garden paths and borders.',
     category: 'garden',
     label: 'Garden',
     icon: '☼',
-    points: ['Designed for outdoor spaces', 'A gentle garden accent'],
-    url: amazonProduct('B09W9H1V63'),
-    keywords: 'solar garden pathway lights landscaping yard',
+    points: ['8 pack in cool white with 3 heights', 'IP65 rated per the listing'],
+    url: 'https://link.amazon/B0cRYxBcX',
+    keywords: 'solar pathway lights outdoor garden landscaping yard cool white ip65',
   },
   {
     name: 'Land Guard galvanized raised garden beds, 2 pack',
