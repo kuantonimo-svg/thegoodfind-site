@@ -39,7 +39,7 @@ const products: Product[] = [
     label: 'Home',
     icon: '✧',
     points: ['Flexible task lighting', 'A simple finishing touch'],
-    url: amazonProduct('B0BKT611XR'),
+    url: 'https://link.amazon/B09oaZXCI',
     keywords: 'lepower led desk lamp reading light home office',
   },
   {
