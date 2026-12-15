@@ -132,7 +132,7 @@ const products: Product[] = [
     label: 'Lifestyle',
     icon: '○',
     points: ['Reusable everyday essential', 'Easy to bring along'],
-    url: amazonProduct('B0BZYBSRNF'),
+    url: 'https://link.amazon/B023xhpvn',
     keywords: 'owala freesip insulated stainless steel water bottle reusable hydration',
   },
   {
