@@ -146,14 +146,14 @@ const products: Product[] = [
     keywords: 'govee dual smart plug 4 pack wifi bluetooth outlet smart home',
   },
   {
-    name: 'Wireless headphones',
-    blurb: 'A little pocket of focus for commutes, calls and quiet moments.',
+    name: 'Beats Studio Pro over-ear headphones',
+    blurb: 'Over-ear headphones for commutes, calls and quiet moments.',
     category: 'lifestyle',
     label: 'Lifestyle',
     icon: '♫',
-    points: ['Useful for work and travel', 'A little space to focus'],
-    url: amazonSearch('wireless+noise+cancelling+headphones'),
-    keywords: 'bluetooth noise cancelling headphones audio travel',
+    points: ['40-hour battery per the listing', 'Active noise cancelling per the listing'],
+    url: 'https://link.amazon/B057lh0oH',
+    keywords: 'beats studio pro over-ear headphones anc noise cancelling bluetooth audio travel',
   },
 ];
 
