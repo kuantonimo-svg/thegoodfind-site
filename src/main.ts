@@ -82,7 +82,7 @@ const products: Product[] = [
     label: 'Outdoor Living',
     icon: '♧',
     points: ['Adds a welcoming glow', 'Lovely for outdoor gatherings'],
-    url: amazonProduct('B07S8NQF5X'),
+    url: 'https://link.amazon/B00hwsFaz',
     keywords: 'solar glass lantern outdoor patio porch lighting',
   },
   {
