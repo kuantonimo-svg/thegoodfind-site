@@ -112,7 +112,7 @@ const products: Product[] = [
     label: 'Garden',
     icon: '✂',
     points: ['Hand tools in one carry bag', 'Handy for beds and planters'],
-    url: amazonProduct('B09F9C3KFS'),
+    url: 'https://link.amazon/B0cWn9ukr',
     keywords: 'garden tool set hand tools trowel gardening gift',
   },
   {
