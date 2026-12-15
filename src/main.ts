@@ -1,5 +1,6 @@
 import './styles.css';
 import './pages.css';
+import { articles, blogIndexIntro, type Article } from './blog';
 
 type Category = 'home' | 'outdoor' | 'garden' | 'lifestyle';
 type Product = {
@@ -49,7 +50,7 @@ const products: Product[] = [
     label: 'Home',
     icon: '⌂',
     points: ['Made for everyday tidying', 'A useful home essential'],
-    url: amazonSearch('cordless+stick+vacuum'),
+    url: 'https://link.amazon/B0dAQkuq6',
     keywords: 'cordless stick vacuum cleaning tidy floors',
   },
   {
@@ -59,7 +60,7 @@ const products: Product[] = [
     label: 'Outdoor Living',
     icon: '✿',
     points: ['A smart feeder with a built-in camera', 'A reason to pause and watch'],
-    url: amazonProduct('B0DJ6RQRD4'),
+    url: 'https://link.amazon/B0eRioYZt',
     keywords: 'bird feeder backyard garden outdoor birdwatching',
     featured: true,
     id: 'bird-feeder',
@@ -71,7 +72,7 @@ const products: Product[] = [
     label: 'Outdoor Living',
     icon: '♨',
     points: ['Made for backyard gatherings', 'A cozy focal point outdoors'],
-    url: amazonProduct('B0B7BFJ5Y6'),
+    url: 'https://link.amazon/B07UlPQu5',
     keywords: 'solo stove bonfire smokeless fire pit patio backyard wood burning',
   },
   {
@@ -81,18 +82,18 @@ const products: Product[] = [
     label: 'Outdoor Living',
     icon: '♧',
     points: ['Adds a welcoming glow', 'Lovely for outdoor gatherings'],
-    url: amazonProduct('B07S8NQF5X'),
+    url: 'https://link.amazon/B00hwsFaz',
     keywords: 'solar glass lantern outdoor patio porch lighting',
   },
   {
-    name: 'DenicMic solar pathway lights, 10 pack',
+    name: 'Solar pathway lights, 8 pack, cool white',
     blurb: 'A simple way to bring a soft glow to garden paths and borders.',
     category: 'garden',
     label: 'Garden',
     icon: '☼',
-    points: ['Designed for outdoor spaces', 'A gentle garden accent'],
-    url: amazonProduct('B09W9H1V63'),
-    keywords: 'solar garden pathway lights landscaping yard',
+    points: ['8 pack in cool white with 3 heights', 'IP65 rated per the listing'],
+    url: 'https://link.amazon/B0cRYxBcX',
+    keywords: 'solar pathway lights outdoor garden landscaping yard cool white ip65',
   },
   {
     name: 'Land Guard galvanized raised garden beds, 2 pack',
@@ -101,7 +102,7 @@ const products: Product[] = [
     label: 'Garden',
     icon: '❀',
     points: ['A defined growing space', 'For flowers, herbs or vegetables'],
-    url: amazonProduct('B0GQRTC4RL'),
+    url: 'https://link.amazon/B0c8KOzYq',
     keywords: 'raised garden bed galvanized planter vegetable herbs flowers',
   },
   {
@@ -111,7 +112,7 @@ const products: Product[] = [
     label: 'Garden',
     icon: '✂',
     points: ['Hand tools in one carry bag', 'Handy for beds and planters'],
-    url: amazonProduct('B09F9C3KFS'),
+    url: 'https://link.amazon/B0cWn9ukr',
     keywords: 'garden tool set hand tools trowel gardening gift',
   },
   {
@@ -121,7 +122,7 @@ const products: Product[] = [
     label: 'Lifestyle',
     icon: '◇',
     points: ['Helps organize travel essentials', 'Useful for trips big and small'],
-    url: amazonProduct('B08S35399Y'),
+    url: 'https://link.amazon/B0dSp1DGs',
     keywords: 'packing cubes luggage organizer suitcase travel',
   },
   {
@@ -131,28 +132,28 @@ const products: Product[] = [
     label: 'Lifestyle',
     icon: '○',
     points: ['Reusable everyday essential', 'Easy to bring along'],
-    url: amazonProduct('B0BZYBSRNF'),
+    url: 'https://link.amazon/B023xhpvn',
     keywords: 'owala freesip insulated stainless steel water bottle reusable hydration',
   },
   {
-    name: 'Govee smart plugs, 4 pack',
-    blurb: 'Simple smart plugs for putting lamps and small appliances on a schedule or voice control.',
+    name: 'Govee Dual Smart Plug, 4 pack',
+    blurb: 'A simple way to start a smart home setup with lamps and small appliances.',
     category: 'lifestyle',
     label: 'Lifestyle',
     icon: '⚡',
-    points: ['Works with Alexa and Google Assistant per the listing', 'An easy smart home starter'],
-    url: amazonProduct('B08731J1L4'),
-    keywords: 'govee smart plug wifi outlet alexa google home smart home',
+    points: ['15A, WiFi and Bluetooth, 2-in-1 design', 'An easy smart home starter'],
+    url: 'https://link.amazon/B00Pts73c',
+    keywords: 'govee dual smart plug 4 pack wifi bluetooth outlet smart home',
   },
   {
-    name: 'Wireless headphones',
-    blurb: 'A little pocket of focus for commutes, calls and quiet moments.',
+    name: 'Beats Studio Pro over-ear headphones',
+    blurb: 'Over-ear headphones for commutes, calls and quiet moments.',
     category: 'lifestyle',
     label: 'Lifestyle',
     icon: '♫',
-    points: ['Useful for work and travel', 'A little space to focus'],
-    url: amazonSearch('wireless+noise+cancelling+headphones'),
-    keywords: 'bluetooth noise cancelling headphones audio travel',
+    points: ['40-hour battery per the listing', 'Active noise cancelling per the listing'],
+    url: 'https://link.amazon/B057lh0oH',
+    keywords: 'beats studio pro over-ear headphones anc noise cancelling bluetooth audio travel',
   },
 ];
 
@@ -390,13 +391,131 @@ function birdFeederPage(): string {
   );
 }
 
+
+const SITE_NAME = 'The Good Find';
+const DEFAULT_TITLE = 'The Good Find | Thoughtful Finds for Everyday Living';
+const DEFAULT_DESCRIPTION =
+  'A thoughtfully curated collection for home, outdoor living, garden and lifestyle. Discover useful finds and shop with confidence.';
+
+function setMeta(selector: string, attr: string, value: string): void {
+  let el = document.head.querySelector<HTMLMetaElement>(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    const m = selector.match(/\[(name|property)="([^"]+)"\]/);
+    if (m) el.setAttribute(m[1], m[2]);
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attr, value);
+}
+
+function setPageMeta(title: string, description: string, image?: string): void {
+  document.title = title;
+  setMeta('meta[name="description"]', 'content', description);
+  setMeta('meta[property="og:title"]', 'content', title);
+  setMeta('meta[property="og:description"]', 'content', description);
+  setMeta('meta[property="og:type"]', 'content', image ? 'article' : 'website');
+  if (image) setMeta('meta[property="og:image"]', 'content', window.location.origin + image);
+}
+
+function productByName(name: string): Product | undefined {
+  return products.find(product => product.name === name);
+}
+
+function blogIndexPage(): string {
+  const cards = articles
+    .map(
+      article =>
+        '<a class="blog-card" href="#/blog/' +
+        article.slug +
+        '"><img src="' +
+        article.image +
+        '" alt="' +
+        article.imageAlt +
+        '" loading="lazy" /><div class="blog-card-body"><p class="blog-kicker">' +
+        article.category +
+        ' · ' +
+        article.readMinutes +
+        ' min read</p><h2>' +
+        article.title +
+        '</h2><p>' +
+        article.description +
+        '</p><span class="blog-more">Read the guide →</span></div></a>',
+    )
+    .join('');
+  return (
+    '<p class="crumbs"><a href="#top">The Good Find</a> / Blog</p>' +
+    '<h1>The Good Find Journal</h1><hr class="gold-line" />' +
+    '<p class="lede">' +
+    blogIndexIntro +
+    '</p><div class="blog-grid">' +
+    cards +
+    '</div>' +
+    disclosureLine +
+    pageLinks
+  );
+}
+
+function articlePage(article: Article): string {
+  const sections = article.sections
+    .map(
+      section =>
+        '<h2>' +
+        section.heading +
+        '</h2>' +
+        section.paragraphs.map(text => '<p>' + text + '</p>').join('') +
+        (section.list ? '<ul>' + section.list.map(item => '<li>' + item + '</li>').join('') + '</ul>' : ''),
+    )
+    .join('');
+  const cards = article.productNames
+    .map(productByName)
+    .filter((product): product is Product => Boolean(product))
+    .map(productCard)
+    .join('');
+  const others = articles
+    .filter(other => other.slug !== article.slug)
+    .map(other => '<a href="#/blog/' + other.slug + '">' + other.title + '</a>')
+    .join('');
+  return (
+    '<p class="crumbs"><a href="#top">The Good Find</a> / <a href="#/blog">Blog</a> / ' +
+    article.category +
+    '</p><article class="article"><h1>' +
+    article.title +
+    '</h1><p class="article-meta">' +
+    article.category +
+    ' · ' +
+    article.published +
+    ' · ' +
+    article.readMinutes +
+    ' min read</p><hr class="gold-line" />' +
+    '<div class="callout callout-top"><strong>Affiliate disclosure.</strong> This page contains affiliate links. As an Amazon Associate I earn from qualifying purchases.</div>' +
+    '<img class="article-image" src="' +
+    article.image +
+    '" alt="' +
+    article.imageAlt +
+    '" />' +
+    '<p class="lede">' +
+    article.intro +
+    '</p>' +
+    sections +
+    '<h2>' +
+    article.productHeading +
+    '</h2><div class="page-grid article-products">' +
+    cards +
+    '</div></article>' +
+    disclosureLine +
+    '<h2>More from the journal</h2><div class="page-links">' +
+    others +
+    '<a href="#/blog">All articles</a></div>'
+  );
+}
+
 function route(): void {
   if (!view || !mainContent) return;
   const hash = window.location.hash;
   if (!hash.startsWith('#/')) {
     view.hidden = true;
     mainContent.hidden = false;
-    document.title = 'The Good Find | Thoughtful Finds for Everyday Living';
+    setPageMeta(DEFAULT_TITLE, DEFAULT_DESCRIPTION);
     if (hash.length > 1) {
       const target = document.getElementById(hash.slice(1));
       if (target) target.scrollIntoView();
@@ -406,7 +525,19 @@ function route(): void {
   const path = hash.slice(2).replace(/\/$/, '');
   let html = '';
   let title = 'The Good Find';
-  if (path === 'worth-discovering') {
+  let description = DEFAULT_DESCRIPTION;
+  let image: string | undefined;
+  const article = path.startsWith('blog/') ? articles.find(item => 'blog/' + item.slug === path) : undefined;
+  if (path === 'blog') {
+    html = blogIndexPage();
+    title = 'The Good Find Journal | ' + SITE_NAME;
+    description = blogIndexIntro;
+  } else if (article) {
+    html = articlePage(article);
+    title = article.title + ' | ' + SITE_NAME;
+    description = article.description;
+    image = article.image;
+  } else if (path === 'worth-discovering') {
     html = worthPage();
     title = 'Worth Discovering | The Good Find';
   } else if (path === 'worth-discovering/smart-bird-feeder') {
@@ -421,7 +552,7 @@ function route(): void {
   view.innerHTML = html;
   view.hidden = false;
   mainContent.hidden = true;
-  document.title = title;
+  setPageMeta(title, description, image);
   window.scrollTo(0, 0);
 }
 
