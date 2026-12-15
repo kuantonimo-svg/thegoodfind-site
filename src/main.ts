@@ -50,7 +50,7 @@ const products: Product[] = [
     label: 'Home',
     icon: '⌂',
     points: ['Made for everyday tidying', 'A useful home essential'],
-    url: amazonSearch('cordless+stick+vacuum'),
+    url: 'https://link.amazon/B0dAQkuq6',
     keywords: 'cordless stick vacuum cleaning tidy floors',
   },
   {
