@@ -38,3 +38,12 @@
 .view .article-image { width: 100%; max-height: 440px; object-fit: cover; border-radius: 6px; margin: 8px 0 24px; display: block; }
 .view .callout-top { margin: 0 0 24px; font-size: 14px; padding: 14px 18px; }
 .view .article-products { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+.article-figure { position: relative; margin: 0 0 1.5rem; }
+.article-figure .article-image { display: block; margin-bottom: 0; }
+.pin-save {
+  position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: 999px; background: #e60023; color: #fff; font-weight: 700;
+  font-size: 14px; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.pin-save:hover, .pin-save:focus-visible { background: #ad081b; color: #fff; }
