@@ -1,6 +1,7 @@
 import './styles.css';
 import './pages.css';
 import { articles, blogIndexIntro, type Article } from './blog';
+import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, pageMetaFor, pageUrl, legacyHashToPath } from './routes';
 
 type Category = 'home' | 'outdoor' | 'garden' | 'lifestyle';
 type Product = {
@@ -362,7 +363,7 @@ const mainContent = document.querySelector<HTMLElement>('main#top');
 const disclosureLine =
   '<div class="callout"><strong>Affiliate disclosure.</strong> As an Amazon Associate I earn from qualifying purchases. Product details, prices and availability are set by Amazon and may change.</div>';
 const pageLinks =
-  '<div class="page-links"><a href="#/home">Home</a><a href="#/outdoor-living">Outdoor Living</a><a href="#/garden">Garden</a><a href="#/lifestyle">Lifestyle</a><a href="#/worth-discovering">Worth Discovering</a></div>';
+  '<div class="page-links"><a href="/home">Home</a><a href="/outdoor-living">Outdoor Living</a><a href="/garden">Garden</a><a href="/lifestyle">Lifestyle</a><a href="/worth-discovering">Worth Discovering</a></div>';
 const birdFeeder = products.find(product => product.id === 'bird-feeder');
 
 const journalLabels: Record<string, string> = {
@@ -378,15 +379,15 @@ function journalLinks(info: PageInfo): string {
   if (!related.length) return '';
   return (
     '<h2>From the journal</h2><div class="page-links">' +
-    related.map(article => '<a href="#/blog/' + article.slug + '">' + article.title + '</a>').join('') +
-    '<a href="#/blog">All articles</a></div>'
+    related.map(article => '<a href="/blog/' + article.slug + '">' + article.title + '</a>').join('') +
+    '<a href="/blog">All articles</a></div>'
   );
 }
 
 function categoryPage(info: PageInfo): string {
   const items = products.filter(product => product.category === info.category);
   return (
-    '<p class="crumbs"><a href="#top">The Good Find</a> / ' +
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / ' +
     info.title +
     '</p><h1>' +
     info.headline +
@@ -403,12 +404,12 @@ function categoryPage(info: PageInfo): string {
 
 function worthPage(): string {
   return (
-    '<p class="crumbs"><a href="#top">The Good Find</a> / Worth Discovering</p>' +
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / Worth Discovering</p>' +
     '<h1>Worth Discovering</h1><hr class="gold-line" />' +
     '<p class="lede">Interesting products, clever inventions and unexpected finds worth a closer look.</p>' +
     '<div class="feature"><div><p class="crumbs">Feature 01</p><h2 style="margin-top:0">Meet the Bird Feeder That Identifies Your Visitors</h2>' +
     '<p class="lede">A smart bird feeder with a camera, so you can enjoy watching birds from your kitchen, patio or garden.</p>' +
-    '<p><a class="button button-primary" href="#/worth-discovering/smart-bird-feeder">Read the feature</a> <a class="button button-primary" href="#/blog/smart-bird-feeder-with-camera">Read the buying guide</a></p></div></div>' +
+    '<p><a class="button button-primary" href="/worth-discovering/smart-bird-feeder">Read the feature</a> <a class="button button-primary" href="/blog/smart-bird-feeder-with-camera">Read the buying guide</a></p></div></div>' +
     disclosureLine +
     pageLinks
   );
@@ -421,7 +422,7 @@ function birdFeederPage(): string {
       '" target="_blank" rel="noopener noreferrer sponsored nofollow">View on Amazon <span aria-hidden="true">↗</span></a></p><p class="affiliate-note">Affiliate link. As an Amazon Associate I earn from qualifying purchases.</p>'
     : '';
   return (
-    '<p class="crumbs"><a href="#top">The Good Find</a> / <a href="#/worth-discovering">Worth Discovering</a> / Smart bird feeder</p>' +
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / <a href="/worth-discovering">Worth Discovering</a> / Smart bird feeder</p>' +
     '<h1>Meet the Bird Feeder That Identifies Your Visitors</h1><hr class="gold-line" />' +
     '<p class="lede">The Birdfy 2 is a smart bird feeder with a built-in camera. The idea is simple: put it where you can see the birds, then enjoy watching them from the kitchen, the patio or the garden.</p>' +
     '<div class="feature"><div><h2 style="margin-top:0">What the Amazon listing says</h2><ul>' +
@@ -441,10 +442,6 @@ function birdFeederPage(): string {
 }
 
 
-const SITE_NAME = 'The Good Find';
-const DEFAULT_TITLE = 'The Good Find | Thoughtful Finds for Everyday Living';
-const DEFAULT_DESCRIPTION =
-  'A thoughtfully curated collection for home, outdoor living, garden and lifestyle. Discover useful finds and shop with confidence.';
 
 function setMeta(selector: string, attr: string, value: string): void {
   let el = document.head.querySelector<HTMLMetaElement>(selector);
@@ -457,13 +454,24 @@ function setMeta(selector: string, attr: string, value: string): void {
   el.setAttribute(attr, value);
 }
 
-function setPageMeta(title: string, description: string, image?: string): void {
+function setPageMeta(path: string, title: string, description: string, image: string, type: string): void {
   document.title = title;
   setMeta('meta[name="description"]', 'content', description);
   setMeta('meta[property="og:title"]', 'content', title);
   setMeta('meta[property="og:description"]', 'content', description);
-  setMeta('meta[property="og:type"]', 'content', image ? 'article' : 'website');
-  if (image) setMeta('meta[property="og:image"]', 'content', window.location.origin + image);
+  setMeta('meta[property="og:type"]', 'content', type);
+  setMeta('meta[property="og:image"]', 'content', SITE_URL + image);
+  setMeta('meta[property="og:url"]', 'content', pageUrl(path));
+  setMeta('meta[name="twitter:title"]', 'content', title);
+  setMeta('meta[name="twitter:description"]', 'content', description);
+  setMeta('meta[name="twitter:image"]', 'content', SITE_URL + image);
+  let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    document.head.appendChild(canonical);
+  }
+  canonical.href = pageUrl(path);
 }
 
 function productByName(name: string): Product | undefined {
@@ -474,7 +482,7 @@ function blogIndexPage(): string {
   const cards = articles
     .map(
       article =>
-        '<a class="blog-card" href="#/blog/' +
+        '<a class="blog-card" href="/blog/' +
         article.slug +
         '"><img src="' +
         article.image +
@@ -492,7 +500,7 @@ function blogIndexPage(): string {
     )
     .join('');
   return (
-    '<p class="crumbs"><a href="#top">The Good Find</a> / Blog</p>' +
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / Blog</p>' +
     '<h1>The Good Find Journal</h1><hr class="gold-line" />' +
     '<p class="lede">' +
     blogIndexIntro +
@@ -501,6 +509,21 @@ function blogIndexPage(): string {
     '</div>' +
     disclosureLine +
     pageLinks
+  );
+}
+
+function saveButton(path: string, image: string, description: string): string {
+  const href =
+    'https://www.pinterest.com/pin/create/button/?url=' +
+    encodeURIComponent(pageUrl(path)) +
+    '&media=' +
+    encodeURIComponent(SITE_URL + image) +
+    '&description=' +
+    encodeURIComponent(description);
+  return (
+    '<a class="pin-save" href="' +
+    href +
+    '" target="_blank" rel="noopener noreferrer" aria-label="Save this image to Pinterest">Save</a>'
   );
 }
 
@@ -522,10 +545,10 @@ function articlePage(article: Article): string {
     .join('');
   const others = articles
     .filter(other => other.slug !== article.slug)
-    .map(other => '<a href="#/blog/' + other.slug + '">' + other.title + '</a>')
+    .map(other => '<a href="/blog/' + other.slug + '">' + other.title + '</a>')
     .join('');
   return (
-    '<p class="crumbs"><a href="#top">The Good Find</a> / <a href="#/blog">Blog</a> / ' +
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / <a href="/blog">Blog</a> / ' +
     article.category +
     '</p><article class="article"><h1>' +
     article.title +
@@ -537,11 +560,13 @@ function articlePage(article: Article): string {
     article.readMinutes +
     ' min read</p><hr class="gold-line" />' +
     '<div class="callout callout-top"><strong>Affiliate disclosure.</strong> This page contains affiliate links. As an Amazon Associate I earn from qualifying purchases.</div>' +
-    '<img class="article-image" src="' +
+    '<figure class="article-figure"><img class="article-image" src="' +
     article.image +
     '" alt="' +
     article.imageAlt +
     '" />' +
+    saveButton('blog/' + article.slug, article.image, article.imageAlt + '. ' + article.title + ' | ' + SITE_NAME) +
+    '</figure>' +
     '<p class="lede">' +
     article.intro +
     '</p>' +
@@ -554,56 +579,73 @@ function articlePage(article: Article): string {
     disclosureLine +
     '<h2>More from the journal</h2><div class="page-links">' +
     others +
-    '<a href="#/blog">All articles</a></div>'
+    '<a href="/blog">All articles</a></div>'
   );
+}
+
+function currentPath(): string {
+  return window.location.pathname.replace(/^\/+|\/+$/g, '');
 }
 
 function route(): void {
   if (!view || !mainContent) return;
-  const hash = window.location.hash;
-  if (!hash.startsWith('#/')) {
+  // Old links such as /#/blog/some-slug (every existing Pin) keep working: rewrite them to real paths.
+  const legacy = legacyHashToPath(window.location.hash);
+  if (legacy !== null) {
+    window.history.replaceState(null, '', '/' + legacy);
+  }
+  const path = currentPath();
+  const meta = pageMetaFor(path);
+  const article = path.startsWith('blog/') ? articles.find(item => 'blog/' + item.slug === path) : undefined;
+  let html = '';
+  if (path === '') {
     view.hidden = true;
     mainContent.hidden = false;
-    setPageMeta(DEFAULT_TITLE, DEFAULT_DESCRIPTION);
-    if (hash.length > 1) {
-      const target = document.getElementById(hash.slice(1));
-      if (target) target.scrollIntoView();
-    }
+    setPageMeta('', DEFAULT_TITLE, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, 'website');
+    const target = window.location.hash.length > 1 ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
     return;
   }
-  const path = hash.slice(2).replace(/\/$/, '');
-  let html = '';
-  let title = 'The Good Find';
-  let description = DEFAULT_DESCRIPTION;
-  let image: string | undefined;
-  const article = path.startsWith('blog/') ? articles.find(item => 'blog/' + item.slug === path) : undefined;
-  if (path === 'blog') {
-    html = blogIndexPage();
-    title = 'The Good Find Journal | ' + SITE_NAME;
-    description = blogIndexIntro;
-  } else if (article) {
-    html = articlePage(article);
-    title = article.title + ' | ' + SITE_NAME;
-    description = article.description;
-    image = article.image;
-  } else if (path === 'worth-discovering') {
-    html = worthPage();
-    title = 'Worth Discovering | The Good Find';
-  } else if (path === 'worth-discovering/smart-bird-feeder') {
-    html = birdFeederPage();
-    title = 'Smart Bird Feeder With Camera | The Good Find';
-  } else if (pageInfo[path]) {
-    html = categoryPage(pageInfo[path]);
-    title = pageInfo[path].keywordTitle;
-  } else {
-    html = '<h1>Page not found</h1><p class="lede">That page does not exist yet.</p>' + pageLinks;
-  }
-  view.innerHTML = html;
+  if (path === 'blog') html = blogIndexPage();
+  else if (article) html = articlePage(article);
+  else if (path === 'worth-discovering') html = worthPage();
+  else if (path === 'worth-discovering/smart-bird-feeder') html = birdFeederPage();
+  else if (pageInfo[path]) html = categoryPage(pageInfo[path]);
+  view.innerHTML = html || '<h1>Page not found</h1><p class="lede">That page does not exist yet.</p>' + pageLinks;
   view.hidden = false;
   mainContent.hidden = true;
-  setPageMeta(title, description, image);
+  if (meta) setPageMeta(path, meta.title, meta.description, meta.image, meta.type);
+  else {
+    setPageMeta(path, 'Page not found | ' + SITE_NAME, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, 'website');
+    setMeta('meta[name="robots"]', 'content', 'noindex');
+  }
   window.scrollTo(0, 0);
 }
 
-window.addEventListener('hashchange', route);
+function navigate(url: URL): void {
+  window.history.pushState(null, '', url.pathname + url.search + url.hash);
+  route();
+}
+
+// Client-side navigation for internal links, so pages are real URLs without full reloads.
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const link = target.closest<HTMLAnchorElement>('a[href]');
+  if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+  const url = new URL(link.href, window.location.href);
+  if (url.origin !== window.location.origin) return;
+  // Same page, hash only: let the browser scroll natively.
+  if (url.pathname === window.location.pathname && url.hash && url.pathname === '/') return;
+  event.preventDefault();
+  navigate(url);
+});
+
+window.addEventListener('popstate', route);
+// A hash change to an old-style "#/..." route (for example typed into the address bar) is rewritten to a real path.
+window.addEventListener('hashchange', () => {
+  if (legacyHashToPath(window.location.hash) !== null) route();
+});
 route();
