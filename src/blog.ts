@@ -170,6 +170,117 @@ export const articles: Article[] = [
     productNames: ['Cosori gooseneck electric kettle', 'LEPOWER LED desk lamp'],
     productHeading: 'Two simple finds to consider',
   },
+  {
+    slug: 'backyard-evenings-fire-pit-and-lantern-glow',
+    title: 'Create a Backyard Evening You Will Want to Linger In',
+    description:
+      'Ideas for an inviting patio or backyard: warm layered light, a fire pit as the gathering point, and simple ways to make outdoor evenings feel effortless.',
+    image: '/resources/outdoor-farmhouse-porch.webp',
+    imageAlt: 'Farmhouse porch with wicker seating and greenery, set up for a relaxed evening outdoors',
+    category: 'Outdoor Living',
+    published: 'December 18, 2026',
+    readMinutes: 5,
+    intro:
+      'The best outdoor spaces are not the most expensive ones. They are the ones people actually want to sit in after dinner. A few thoughtful choices, mostly about light, warmth and where everyone gathers, can turn a plain patio or backyard into somewhere you linger.',
+    sections: [
+      {
+        heading: 'Start with where people will sit',
+        paragraphs: [
+          'Before buying anything, spend an evening noticing where you naturally end up. Choose one spot, a porch corner, a patch of patio or a bit of lawn, and build around it. A space that has one clear gathering point feels intentional, even with very little in it.',
+        ],
+      },
+      {
+        heading: 'Layer your light',
+        paragraphs: [
+          'Outdoor light works the way indoor light does: several low sources feel better than one bright one. Aim for soft pools of light at different heights, near the table, along the edge of the seating and by the steps.',
+        ],
+        list: [
+          'Lanterns on a table, a step or a shelf add a low, warm glow that flatters people and plants alike.',
+          'Solar options need no wiring, but they do need sun during the day, so think about where they will charge.',
+          'Keep the brightest light away from where people sit, and use it only for paths and steps.',
+          'Check the listing for weather resistance and run time before choosing outdoor lighting.',
+        ],
+      },
+      {
+        heading: 'Give the evening a focal point',
+        paragraphs: [
+          'A fire pit gives people a reason to gather and a reason to stay once the temperature drops. Wood-burning pits such as the Solo Stove Bonfire are designed for backyard use and marketed as smokeless, so read the listing for what that means in practice.',
+          'Whatever you choose, follow the manufacturer\'s instructions and your local rules. Place it on a non-flammable surface, well away from the house, fences, low branches and furniture, never leave it unattended, and keep water or a fire extinguisher nearby. Some areas restrict open fires, so check before you light one.',
+        ],
+      },
+      {
+        heading: 'Add comfort and a few natural touches',
+        paragraphs: ['Small comforts keep guests outside longer:'],
+        list: [
+          'A basket of throws within reach of the seating.',
+          'A weatherproof cushion or two for harder seats.',
+          'Potted herbs or greenery near the table, which also smell lovely on a warm night.',
+          'A side table or ledge for drinks, so nobody balances a cup on their knee.',
+        ],
+      },
+      {
+        heading: 'Keep it simple and use it often',
+        paragraphs: [
+          'The goal is an outdoor space that is easy to say yes to. When lighting, seating and a gathering point are all ready, a spontaneous evening takes no effort. We have not tested the products below, so the details come from their Amazon listings, which are worth reading before you buy.',
+        ],
+      },
+    ],
+    productNames: ['Solo Stove Bonfire smokeless fire pit', 'Solar glass lanterns, 2 pack'],
+    productHeading: 'Two finds to consider for your space',
+  },
+  {
+    slug: 'everyday-carry-travel-hydration-smart-home',
+    title: 'Everyday Products Worth Having: Small Upgrades That Make Life Easier',
+    description:
+      'Practical ideas for smoother days: packing cubes for tidier travel, an insulated bottle you will actually carry, and a simple smart plug to start a smarter home.',
+    image: '/resources/lifestyle-kitchen-workspace.webp',
+    imageAlt: 'Bright kitchen workspace with natural light, a tidy desk and warm wood tones',
+    category: 'Lifestyle',
+    published: 'December 18, 2026',
+    readMinutes: 5,
+    intro:
+      'Good everyday products tend to be quiet ones. They do not ask for attention; they just remove a little friction from a normal day. Here are three areas where a small, practical change can make routines smoother, and what to look for in each.',
+    sections: [
+      {
+        heading: 'Travel: bring order to the suitcase',
+        paragraphs: [
+          'Packing cubes are zippered fabric organizers that divide a suitcase into sections, so clothes stay sorted and you are not digging through everything to find one shirt. They are especially handy for weekend bags and carry-ons, where space is tight.',
+          'When comparing sets, look at the number and sizes of cubes, the fabric and zippers, and whether they fit the luggage you actually use. A set with a few different sizes is more flexible than several identical ones.',
+        ],
+      },
+      {
+        heading: 'Hydration: choose a bottle you will carry',
+        paragraphs: [
+          'The best water bottle is the one you bring along every day. Insulated bottles keep drinks cold or hot for longer, which is the main reason people choose them over plain ones. Size matters too: a larger bottle means fewer refills, while a smaller one is easier to carry.',
+        ],
+        list: [
+          'Does the lid suit how you drink: sipping, pouring or both?',
+          'Will it fit in your car cup holder or bag pocket?',
+          'Is it easy to take apart and clean? Lids with several parts need regular washing.',
+          'Check the listing for capacity, materials and care instructions.',
+        ],
+      },
+      {
+        heading: 'Smart home: start with one smart plug',
+        paragraphs: [
+          'A smart plug is one of the simplest ways to try a smart home. You plug it into a wall outlet, plug a lamp or small appliance into it, and then control it from an app, a schedule or a voice assistant. A lamp that turns on at dusk is a small change you notice every evening.',
+          'Before you buy, check which voice assistants and apps a plug supports, whether it needs 2.4GHz Wi-Fi, and its maximum load, since it is not suited to every appliance. The Govee set below lists a 15A rating and WiFi plus Bluetooth on its Amazon page; confirm the details there.',
+        ],
+      },
+      {
+        heading: 'A note on buying less, better',
+        paragraphs: [
+          'You do not need all of these. Pick the one that solves a problem you really have, whether that is a messy suitcase, a forgotten water bottle or a lamp you keep forgetting to switch off, and start there.',
+        ],
+      },
+    ],
+    productNames: [
+      'BAGAIL packing cubes, 8 set',
+      'Owala FreeSip insulated bottle, 32 oz',
+      'Govee Dual Smart Plug, 4 pack',
+    ],
+    productHeading: 'Finds to consider',
+  },
 ];
 
 export const blogIndexIntro =

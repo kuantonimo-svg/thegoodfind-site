@@ -365,6 +365,24 @@ const pageLinks =
   '<div class="page-links"><a href="#/home">Home</a><a href="#/outdoor-living">Outdoor Living</a><a href="#/garden">Garden</a><a href="#/lifestyle">Lifestyle</a><a href="#/worth-discovering">Worth Discovering</a></div>';
 const birdFeeder = products.find(product => product.id === 'bird-feeder');
 
+const journalLabels: Record<string, string> = {
+  home: 'Home',
+  outdoor: 'Outdoor Living',
+  garden: 'Garden',
+  lifestyle: 'Lifestyle',
+};
+
+function journalLinks(info: PageInfo): string {
+  const label = journalLabels[info.category];
+  const related = articles.filter(article => article.category === label);
+  if (!related.length) return '';
+  return (
+    '<h2>From the journal</h2><div class="page-links">' +
+    related.map(article => '<a href="#/blog/' + article.slug + '">' + article.title + '</a>').join('') +
+    '<a href="#/blog">All articles</a></div>'
+  );
+}
+
 function categoryPage(info: PageInfo): string {
   const items = products.filter(product => product.category === info.category);
   return (
@@ -377,6 +395,7 @@ function categoryPage(info: PageInfo): string {
     '</p><div class="page-grid">' +
     items.map(productCard).join('') +
     '</div>' +
+    journalLinks(info) +
     disclosureLine +
     pageLinks
   );
@@ -389,7 +408,7 @@ function worthPage(): string {
     '<p class="lede">Interesting products, clever inventions and unexpected finds worth a closer look.</p>' +
     '<div class="feature"><div><p class="crumbs">Feature 01</p><h2 style="margin-top:0">Meet the Bird Feeder That Identifies Your Visitors</h2>' +
     '<p class="lede">A smart bird feeder with a camera, so you can enjoy watching birds from your kitchen, patio or garden.</p>' +
-    '<p><a class="button button-primary" href="#/worth-discovering/smart-bird-feeder">Read the feature</a></p></div></div>' +
+    '<p><a class="button button-primary" href="#/worth-discovering/smart-bird-feeder">Read the feature</a> <a class="button button-primary" href="#/blog/smart-bird-feeder-with-camera">Read the buying guide</a></p></div></div>' +
     disclosureLine +
     pageLinks
   );
