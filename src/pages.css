@@ -47,3 +47,25 @@
   font-size: 14px; text-decoration: none; box-shadow: 0 2px 8px rgba(0,0,0,.25);
 }
 .pin-save:hover, .pin-save:focus-visible { background: #ad081b; color: #fff; }
+
+/* Our own puzzle */
+.puzzle-feature { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; background: var(--warm-white); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.puzzle-feature-image { display: block; background: #fff; }
+.puzzle-feature-image img { width: 100%; aspect-ratio: 1; max-height: 620px; object-fit: contain; }
+.puzzle-feature-copy { padding: 56px clamp(24px, 6vw, 96px); }
+.puzzle-feature-copy h2 { margin-bottom: 18px; }
+.puzzle-price { font: 500 30px/1.2 var(--serif); color: var(--navy); margin: 14px 0 20px; }
+.puzzle-price small { font: 400 12px var(--sans); color: var(--muted); }
+.view .puzzle-hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; margin-top: 20px; }
+.view .puzzle-hero > img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
+.view .puzzle-hero h1 { font-size: clamp(36px, 4vw, 54px); }
+.view .puzzle-hero ul { padding-left: 18px; line-height: 1.9; }
+.view .puzzle-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 32px 0; }
+.view .puzzle-shots img { width: 100%; aspect-ratio: 1; object-fit: contain; background: #fff; }
+.product-card .affiliate-note a { text-decoration: underline; }
+@media (max-width: 820px) {
+  .puzzle-feature, .view .puzzle-hero { grid-template-columns: 1fr; }
+  .puzzle-feature-copy { padding: 36px 24px 44px; }
+}
+.view .puzzle-hero ul { margin: 24px 0 16px; }
+.view .puzzle-hero .button-primary, .view .puzzle-hero .button-primary:hover { color: #fff; }

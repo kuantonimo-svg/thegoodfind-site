@@ -1,14 +1,14 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
-import { allPages, SITE_URL, pageUrl, type PageMeta } from './src/routes';
+import { allPages, pageUrl, imageUrlFor, type PageMeta } from './src/routes';
 import { articles } from './src/blog';
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /** Swap the head tags of the built index.html so every route has its own title, description, canonical and Open Graph data. */
 function headFor(html: string, page: PageMeta): string {
-  const image = SITE_URL + page.image;
+  const image = esc(imageUrlFor(page.image));
   const url = pageUrl(page.path);
   const replacements: Array<[RegExp, string]> = [
     [/<title>[^<]*<\/title>/, `<title>${esc(page.title)}</title>`],

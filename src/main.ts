@@ -1,7 +1,7 @@
 import './styles.css';
 import './pages.css';
 import { articles, blogIndexIntro, type Article } from './blog';
-import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, pageMetaFor, pageUrl, legacyHashToPath } from './routes';
+import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, pageMetaFor, pageUrl, legacyHashToPath, imageUrlFor, PUZZLE_URL, PUZZLE_PRICE, PUZZLE_IMAGES } from './routes';
 
 type Category = 'home' | 'outdoor' | 'garden' | 'lifestyle';
 type Product = {
@@ -16,6 +16,8 @@ type Product = {
   keywords: string;
   featured?: boolean;
   id?: string;
+  /** Our own product, sold through our store (not an Amazon affiliate link). */
+  own?: boolean;
 };
 
 const TAG = 'thegoodfin069-20';
@@ -51,6 +53,18 @@ const scenePhotos: Record<Category, Array<{ src: string; pos: string }>> = {
 };
 
 const products: Product[] = [
+  {
+    name: 'Cozy Autumn Cabin puzzle, 1014 pieces',
+    blurb: 'Our own lakeside cabin scene, made for slow evenings and holiday tables. ' + PUZZLE_PRICE + ' plus shipping.',
+    category: 'home',
+    label: 'Our own',
+    imageUrl: PUZZLE_IMAGES.front,
+    points: ['28.50 x 19.02 in, glossy finish', 'Boxed with the puzzle artwork'],
+    url: PUZZLE_URL,
+    keywords: 'jigsaw puzzle cabin autumn lake gift cozy 1000 1014 piece home game',
+    id: 'cabin-puzzle',
+    own: true,
+  },
   {
     name: 'Cosori gooseneck electric kettle',
     blurb: 'A simple upgrade for a slower, more intentional coffee or tea ritual.',
@@ -236,7 +250,9 @@ function productCard(product: Product, index: number): string {
     (product.id ? ' id="' + product.id + '"' : '') +
     '>' +
     productArt(product, index) +
-    '<div class="product-content"><p class="product-kicker">THE GOOD FIND EDIT</p><h3>' +
+    '<div class="product-content"><p class="product-kicker">' +
+    (product.own ? 'FROM THE GOOD FIND' : 'THE GOOD FIND EDIT') +
+    '</p><h3>' +
     product.name +
     '</h3><p class="product-description">' +
     product.blurb +
@@ -244,7 +260,10 @@ function productCard(product: Product, index: number): string {
     points +
     '</ul><a class="product-link" href="' +
     product.url +
-    '" target="_blank" rel="noopener noreferrer sponsored nofollow">View on Amazon <span aria-hidden="true">↗</span></a><p class="affiliate-note">Affiliate link. As an Amazon Associate I earn from qualifying purchases.</p></div></article>'
+    (product.own
+      ? '" target="_blank" rel="noopener">Shop the puzzle <span aria-hidden="true">↗</span></a><p class="affiliate-note">Our own product, sold through our Printify store. <a href="/cabin-puzzle">See the details</a>.</p></div>'
+      : '" target="_blank" rel="noopener noreferrer sponsored nofollow">View on Amazon <span aria-hidden="true">↗</span></a><p class="affiliate-note">Affiliate link. As an Amazon Associate I earn from qualifying purchases.</p></div>') +
+    '</article>'
   );
 }
 
@@ -277,7 +296,7 @@ function render(): void {
     visible.length +
     ' of ' +
     products.length +
-    ' curated finds. Product details and availability are provided by Amazon.';
+    ' curated finds. Details for Amazon products are provided by Amazon.';
 }
 
 function chooseCategory(category: 'all' | Category): void {
@@ -415,6 +434,28 @@ function worthPage(): string {
   );
 }
 
+function puzzlePage(): string {
+  const shots: Array<[string, string]> = [
+    [PUZZLE_IMAGES.context1, 'Cozy Autumn Cabin puzzle, styled view'],
+    [PUZZLE_IMAGES.context2, 'Cozy Autumn Cabin puzzle, second styled view'],
+    [PUZZLE_IMAGES.back, 'Cozy Autumn Cabin puzzle, back view'],
+  ];
+  return (
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / <a href="/home">Home</a> / Cabin puzzle</p>' +
+    '<div class="puzzle-hero"><img src="' + PUZZLE_IMAGES.front + '" alt="Cozy Autumn Cabin 1014-piece puzzle" />' +
+    '<div><p class="eyebrow">Our own design</p><h1>Cozy Autumn Cabin Puzzle</h1>' +
+    '<p class="lede">Settle into a lakeside cabin scene, with autumn trees framing the water and a warm porch waiting beyond the trail.</p>' +
+    '<p class="puzzle-price">' + PUZZLE_PRICE + ' <small>plus shipping</small></p>' +
+    '<p><a class="button button-primary" href="' + PUZZLE_URL + '" target="_blank" rel="noopener">Shop the puzzle <span aria-hidden="true">↗</span></a></p>' +
+    '<ul><li>1014 pieces, horizontal, 28.50 x 19.02 in</li><li>Full-color sublimated print, glossy laminated finish</li><li>100% chipboard pieces</li><li>Paper box featuring the artwork</li></ul>' +
+    '<p class="affiliate-note">This is our own product, sold through our Printify store. It is not an Amazon item.</p></div></div>' +
+    '<div class="puzzle-shots">' +
+    shots.map(([src, alt]) => '<img src="' + src + '" alt="' + alt + '" loading="lazy" />').join('') +
+    '</div>' +
+    pageLinks
+  );
+}
+
 function birdFeederPage(): string {
   const link = birdFeeder
     ? '<p><a class="button button-primary" href="' +
@@ -460,11 +501,11 @@ function setPageMeta(path: string, title: string, description: string, image: st
   setMeta('meta[property="og:title"]', 'content', title);
   setMeta('meta[property="og:description"]', 'content', description);
   setMeta('meta[property="og:type"]', 'content', type);
-  setMeta('meta[property="og:image"]', 'content', SITE_URL + image);
+  setMeta('meta[property="og:image"]', 'content', imageUrlFor(image));
   setMeta('meta[property="og:url"]', 'content', pageUrl(path));
   setMeta('meta[name="twitter:title"]', 'content', title);
   setMeta('meta[name="twitter:description"]', 'content', description);
-  setMeta('meta[name="twitter:image"]', 'content', SITE_URL + image);
+  setMeta('meta[name="twitter:image"]', 'content', imageUrlFor(image));
   let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonical) {
     canonical = document.createElement('link');
@@ -612,6 +653,7 @@ function route(): void {
   else if (article) html = articlePage(article);
   else if (path === 'worth-discovering') html = worthPage();
   else if (path === 'worth-discovering/smart-bird-feeder') html = birdFeederPage();
+  else if (path === 'cabin-puzzle') html = puzzlePage();
   else if (pageInfo[path]) html = categoryPage(pageInfo[path]);
   view.innerHTML = html || '<h1>Page not found</h1><p class="lede">That page does not exist yet.</p>' + pageLinks;
   view.hidden = false;
