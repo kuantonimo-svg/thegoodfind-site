@@ -9,6 +9,22 @@ export const DEFAULT_DESCRIPTION =
 export const DEFAULT_IMAGE = '/resources/home-farmhouse-living-room.webp';
 export const BLOG_INDEX_TITLE = 'The Good Find Journal | The Good Find';
 
+export const PUZZLE_URL = 'https://kcnp.printify.me/product/36567405';
+export const PUZZLE_PRICE = '$38.49';
+const puzzleMockup = (view: string, camera: string) =>
+  'https://images-api.printify.com/mockup/6b298f1f528b3f741f074076/87922/' + view + '/cozy-autumn-cabin-retreat-puzzle-rustic-woodland-landscape.jpg?camera_label=' + camera;
+export const PUZZLE_IMAGES = {
+  front: puzzleMockup('57164', 'front'),
+  back: puzzleMockup('57521', 'back'),
+  context1: puzzleMockup('57396', 'context-1'),
+  context2: puzzleMockup('58943', 'context-2'),
+};
+
+/** Page images are site paths or full URLs. */
+export function imageUrlFor(image: string): string {
+  return image.startsWith('http') ? image : SITE_URL + image;
+}
+
 export type PageMeta = {
   /** Path without leading or trailing slash. Empty string is the home page. */
   path: string;
@@ -61,6 +77,13 @@ const staticPages: PageMeta[] = [
     description:
       'A smart bird feeder with a built-in camera lets you watch the birds from the kitchen, the patio or the garden. Details come from the Amazon listing; we have not tested it.',
     image: '/resources/outdoor-farmhouse-porch.webp',
+    type: 'website',
+  },
+  {
+    path: 'cabin-puzzle',
+    title: 'Cozy Autumn Cabin Puzzle, 1014 Pieces | The Good Find',
+    description: 'Our own 1014-piece lakeside cabin puzzle, made for slow evenings, holiday tables and housewarming gifts.',
+    image: PUZZLE_IMAGES.front,
     type: 'website',
   },
   {
