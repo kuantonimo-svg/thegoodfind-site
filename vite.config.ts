@@ -51,7 +51,8 @@ function sitePages(mode: string): Plugin {
         if (!ctx.bundle) return html;
         let extra = '';
         if (analytics) extra += '<script defer src="/_vercel/insights/script.js"></script>';
-        if (tagId) extra += pinterestTag(tagId);
+        // The tag is already hardcoded in index.html; only inject from the env var if it is missing, so it never loads twice.
+        if (tagId && !html.includes('s.pinimg.com/ct/core.js')) extra += pinterestTag(tagId);
         return extra ? html.replace('</head>', '    ' + extra + '\n  </head>') : html;
       },
     },
