@@ -20,3 +20,24 @@
 .teaser-inner h2 { font-family: 'Playfair Display', Georgia, serif; font-size: 32px; margin: 8px 0 12px; color: #F7F5EF; }
 .teaser-inner p { line-height: 1.6; max-width: 640px; }
 .teaser-inner a.button-gold { display: inline-block; margin-top: 12px; background: #C5A978; color: #17283B; padding: 12px 22px; border-radius: 999px; font-weight: 700; text-decoration: none; }
+.view .blog-post { max-width: 760px; }
+.view .blog-post h2 { margin-top: 44px; }
+.view .blog-hero { width: 100%; max-height: 380px; object-fit: cover; border-radius: 6px; margin: 24px 0; }
+.view .blog-kicker { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #8a7448; margin: 0 0 8px; font-weight: 600; }
+.view .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 28px; margin-top: 32px; }
+.view .blog-card { display: flex; flex-direction: column; background: #F7F5EF; border: 1px solid #C5A978; border-radius: 6px; overflow: hidden; text-decoration: none; color: #17283B; }
+.view .blog-card img { width: 100%; height: 200px; object-fit: cover; }
+.view .blog-card-body { padding: 20px 22px 24px; }
+.view .blog-card h2 { font-size: 22px; margin: 0 0 10px; line-height: 1.25; }
+.view .blog-card p { line-height: 1.55; margin: 0 0 12px; }
+.view .blog-more { font-weight: 600; color: #8a7448; }
+.view .how-we-choose { background: #F7F5EF; border-left: 4px solid #C5A978; padding: 8px 24px 16px; border-radius: 4px; margin: 28px 0; }
+.view .how-we-choose h2 { margin-top: 12px; font-size: 22px; }
+.view .how-we-choose ul, .view .blog-list { margin: 0 0 0 18px; line-height: 1.7; }
+.view .quick-picks { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 16px; }
+.view .quick-pick { border: 1px solid #C5A978; border-radius: 6px; padding: 20px 24px; background: #fff; }
+.view .quick-pick h3, .view .decision h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 22px; margin: 0 0 8px; color: #17283B; }
+.view .decisions { display: grid; gap: 16px; margin-top: 16px; }
+.view .decision { background: #F7F5EF; border-radius: 6px; padding: 20px 24px; }
+.view .decision p { line-height: 1.6; margin: 0 0 8px; }
+.view .blog-disclosure { margin: 20px 0; }

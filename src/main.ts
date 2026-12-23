@@ -1,5 +1,6 @@
 import './styles.css';
 import './pages.css';
+import { blogIndexPage, blogPostPage, findPost } from './blog';
 
 type Category = 'home' | 'outdoor' | 'garden' | 'lifestyle';
 type Product = {
@@ -13,6 +14,7 @@ type Product = {
   keywords: string;
   featured?: boolean;
   id?: string;
+  key?: string;
 };
 
 const TAG = 'thegoodfin069-20';
@@ -30,6 +32,7 @@ const products: Product[] = [
     icon: '♨',
     points: ['A considered countertop addition', 'For coffee and tea moments'],
     url: amazonProduct('B07T1CH2HH'),
+    key: 'kettle',
     keywords: 'cosori gooseneck electric kettle coffee tea kitchen',
   },
   {
@@ -40,6 +43,7 @@ const products: Product[] = [
     icon: '✧',
     points: ['Flexible task lighting', 'A simple finishing touch'],
     url: amazonProduct('B0BKT611XR'),
+    key: 'desk-lamp',
     keywords: 'lepower led desk lamp reading light home office',
   },
   {
@@ -63,6 +67,7 @@ const products: Product[] = [
     keywords: 'bird feeder backyard garden outdoor birdwatching',
     featured: true,
     id: 'bird-feeder',
+    key: 'bird-feeder',
   },
   {
     name: 'Solo Stove Bonfire smokeless fire pit',
@@ -72,6 +77,7 @@ const products: Product[] = [
     icon: '♨',
     points: ['Made for backyard gatherings', 'A cozy focal point outdoors'],
     url: amazonProduct('B0B7BFJ5Y6'),
+    key: 'solo-stove',
     keywords: 'solo stove bonfire smokeless fire pit patio backyard wood burning',
   },
   {
@@ -82,6 +88,7 @@ const products: Product[] = [
     icon: '♧',
     points: ['Adds a welcoming glow', 'Lovely for outdoor gatherings'],
     url: amazonProduct('B07S8NQF5X'),
+    key: 'solar-lanterns',
     keywords: 'solar glass lantern outdoor patio porch lighting',
   },
   {
@@ -92,6 +99,7 @@ const products: Product[] = [
     icon: '☼',
     points: ['Designed for outdoor spaces', 'A gentle garden accent'],
     url: amazonProduct('B09W9H1V63'),
+    key: 'pathway-lights',
     keywords: 'solar garden pathway lights landscaping yard',
   },
   {
@@ -102,6 +110,7 @@ const products: Product[] = [
     icon: '❀',
     points: ['A defined growing space', 'For flowers, herbs or vegetables'],
     url: amazonProduct('B0GQRTC4RL'),
+    key: 'raised-beds',
     keywords: 'raised garden bed galvanized planter vegetable herbs flowers',
   },
   {
@@ -112,6 +121,7 @@ const products: Product[] = [
     icon: '✂',
     points: ['Hand tools in one carry bag', 'Handy for beds and planters'],
     url: amazonProduct('B09F9C3KFS'),
+    key: 'garden-tools',
     keywords: 'garden tool set hand tools trowel gardening gift',
   },
   {
@@ -331,7 +341,7 @@ const mainContent = document.querySelector<HTMLElement>('main#top');
 const disclosureLine =
   '<div class="callout"><strong>Affiliate disclosure.</strong> As an Amazon Associate I earn from qualifying purchases. Product details, prices and availability are set by Amazon and may change.</div>';
 const pageLinks =
-  '<div class="page-links"><a href="#/home">Home</a><a href="#/outdoor-living">Outdoor Living</a><a href="#/garden">Garden</a><a href="#/lifestyle">Lifestyle</a><a href="#/worth-discovering">Worth Discovering</a></div>';
+  '<div class="page-links"><a href="#/home">Home</a><a href="#/outdoor-living">Outdoor Living</a><a href="#/garden">Garden</a><a href="#/lifestyle">Lifestyle</a><a href="#/worth-discovering">Worth Discovering</a><a href="#/blog">Guides</a></div>';
 const birdFeeder = products.find(product => product.id === 'bird-feeder');
 
 function categoryPage(info: PageInfo): string {
@@ -390,9 +400,17 @@ function birdFeederPage(): string {
   );
 }
 
+const defaultDescription =
+  document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content ?? '';
+function setMeta(text: string): void {
+  const tag = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+  if (tag) tag.content = text;
+}
+
 function route(): void {
   if (!view || !mainContent) return;
   const hash = window.location.hash;
+  setMeta(defaultDescription);
   if (!hash.startsWith('#/')) {
     view.hidden = true;
     mainContent.hidden = false;
@@ -412,6 +430,15 @@ function route(): void {
   } else if (path === 'worth-discovering/smart-bird-feeder') {
     html = birdFeederPage();
     title = 'Smart Bird Feeder With Camera | The Good Find';
+  } else if (path === 'blog') {
+    html = blogIndexPage();
+    title = 'Guides | The Good Find';
+    setMeta('Short, specific buying guides for home, outdoor living, garden and everyday finds, with how we choose and who should skip each product.');
+  } else if (path.startsWith('blog/') && findPost(path.slice(5))) {
+    const post = findPost(path.slice(5))!;
+    html = blogPostPage(post, products);
+    title = post.title + ' | The Good Find';
+    setMeta(post.metaDescription);
   } else if (pageInfo[path]) {
     html = categoryPage(pageInfo[path]);
     title = pageInfo[path].keywordTitle;
