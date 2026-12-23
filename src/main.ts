@@ -507,6 +507,7 @@ function blogIndexPage(): string {
     '</p><div class="blog-grid">' +
     cards +
     '</div>' +
+    '<p class="follow-cta">Love these ideas? <a href="https://www.pinterest.com/thegoodfind04/" target="_blank" rel="noopener">Follow The Good Find on Pinterest ↗</a> for new boards and Pins.</p>' +
     disclosureLine +
     pageLinks
   );

@@ -307,3 +307,8 @@ h2 { font-size: clamp(34px, 4vw, 49px); line-height: 1.12; letter-spacing: -.04e
   .product-grid { gap: 8px; }
   .product-content { padding: 12px 10px; }
 }
+
+.footer-social { color: var(--navy); font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.footer-social:hover { color: #9D8050; }
+.follow-cta { text-align: center; margin: 40px 0 8px; font: italic 17px var(--serif); }
+.follow-cta a { color: var(--navy); font-style: normal; font-weight: 600; border-bottom: 1px solid #C5A978; }
