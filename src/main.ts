@@ -1,5 +1,7 @@
 import './styles.css';
 import './pages.css';
+import { articles, blogIndexIntro, type Article } from './blog';
+import { SITE_URL, SITE_NAME, DEFAULT_TITLE, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, pageMetaFor, pageUrl, legacyHashToPath } from './routes';
 
 type Category = 'home' | 'outdoor' | 'garden' | 'lifestyle';
 type Product = {
@@ -7,7 +9,8 @@ type Product = {
   blurb: string;
   category: Category;
   label: string;
-  icon: string;
+  /** Optional true product photo (e.g. Amazon SiteStripe image-only link). Falls back to an editorial scene photo. */
+  imageUrl?: string;
   points: string[];
   url: string;
   keywords: string;
@@ -21,15 +24,40 @@ const amazonSearch = (query: string) =>
 const amazonProduct = (asin: string) =>
   'https://www.amazon.com/dp/' + asin + '?tag=' + TAG;
 
+// Editorial scene photography (not product shots). Each category cycles through
+// crops of its photo so neighbouring cards do not look identical.
+const scenePhotos: Record<Category, Array<{ src: string; pos: string }>> = {
+  home: [
+    { src: '/resources/home-farmhouse-living-room.webp', pos: '20% 50%' },
+    { src: '/resources/home-farmhouse-living-room.webp', pos: '80% 50%' },
+    { src: '/resources/lifestyle-kitchen-workspace.webp', pos: '30% 50%' },
+  ],
+  outdoor: [
+    { src: '/resources/outdoor-farmhouse-porch.webp', pos: '25% 50%' },
+    { src: '/resources/garden-firepit.webp', pos: '50% 50%' },
+    { src: '/resources/outdoor-farmhouse-porch.webp', pos: '80% 50%' },
+  ],
+  garden: [
+    { src: '/resources/garden-firepit.webp', pos: '15% 50%' },
+    { src: '/resources/outdoor-farmhouse-porch.webp', pos: '60% 60%' },
+    { src: '/resources/garden-firepit.webp', pos: '90% 50%' },
+  ],
+  lifestyle: [
+    { src: '/resources/lifestyle-kitchen-workspace.webp', pos: '20% 50%' },
+    { src: '/resources/lifestyle-kitchen-workspace.webp', pos: '55% 50%' },
+    { src: '/resources/lifestyle-kitchen-workspace.webp', pos: '90% 50%' },
+    { src: '/resources/home-farmhouse-living-room.webp', pos: '50% 60%' },
+  ],
+};
+
 const products: Product[] = [
   {
     name: 'Cosori gooseneck electric kettle',
     blurb: 'A simple upgrade for a slower, more intentional coffee or tea ritual.',
     category: 'home',
     label: 'Home',
-    icon: '♨',
     points: ['A considered countertop addition', 'For coffee and tea moments'],
-    url: amazonProduct('B07T1CH2HH'),
+    url: 'https://link.amazon/B03uyINHi',
     keywords: 'cosori gooseneck electric kettle coffee tea kitchen',
   },
   {
@@ -37,9 +65,8 @@ const products: Product[] = [
     blurb: 'Thoughtful task lighting for a desk, reading nook or quiet corner.',
     category: 'home',
     label: 'Home',
-    icon: '✧',
     points: ['Flexible task lighting', 'A simple finishing touch'],
-    url: amazonProduct('B0BKT611XR'),
+    url: 'https://link.amazon/B09oaZXCI',
     keywords: 'lepower led desk lamp reading light home office',
   },
   {
@@ -47,9 +74,8 @@ const products: Product[] = [
     blurb: 'A practical helper for quick cleanups and everyday resets.',
     category: 'home',
     label: 'Home',
-    icon: '⌂',
     points: ['Made for everyday tidying', 'A useful home essential'],
-    url: amazonSearch('cordless+stick+vacuum'),
+    url: 'https://link.amazon/B0dAQkuq6',
     keywords: 'cordless stick vacuum cleaning tidy floors',
   },
   {
@@ -57,9 +83,8 @@ const products: Product[] = [
     blurb: 'Invite a little more nature into the everyday view from your window.',
     category: 'outdoor',
     label: 'Outdoor Living',
-    icon: '✿',
     points: ['A smart feeder with a built-in camera', 'A reason to pause and watch'],
-    url: amazonProduct('B0DJ6RQRD4'),
+    url: 'https://link.amazon/B0eRioYZt',
     keywords: 'bird feeder backyard garden outdoor birdwatching',
     featured: true,
     id: 'bird-feeder',
@@ -69,9 +94,8 @@ const products: Product[] = [
     blurb: 'A wood-burning fire pit for evenings on the patio or around the backyard.',
     category: 'outdoor',
     label: 'Outdoor Living',
-    icon: '♨',
     points: ['Made for backyard gatherings', 'A cozy focal point outdoors'],
-    url: amazonProduct('B0B7BFJ5Y6'),
+    url: 'https://link.amazon/B07UlPQu5',
     keywords: 'solo stove bonfire smokeless fire pit patio backyard wood burning',
   },
   {
@@ -79,29 +103,26 @@ const products: Product[] = [
     blurb: 'A warm finishing touch for a porch, patio or outdoor table.',
     category: 'outdoor',
     label: 'Outdoor Living',
-    icon: '♧',
     points: ['Adds a welcoming glow', 'Lovely for outdoor gatherings'],
-    url: amazonProduct('B07S8NQF5X'),
+    url: 'https://link.amazon/B00hwsFaz',
     keywords: 'solar glass lantern outdoor patio porch lighting',
   },
   {
-    name: 'DenicMic solar pathway lights, 10 pack',
+    name: 'Solar pathway lights, 8 pack, cool white',
     blurb: 'A simple way to bring a soft glow to garden paths and borders.',
     category: 'garden',
     label: 'Garden',
-    icon: '☼',
-    points: ['Designed for outdoor spaces', 'A gentle garden accent'],
-    url: amazonProduct('B09W9H1V63'),
-    keywords: 'solar garden pathway lights landscaping yard',
+    points: ['8 pack in cool white with 3 heights', 'IP65 rated per the listing'],
+    url: 'https://link.amazon/B0cRYxBcX',
+    keywords: 'solar pathway lights outdoor garden landscaping yard cool white ip65',
   },
   {
     name: 'Land Guard galvanized raised garden beds, 2 pack',
     blurb: 'Create a dedicated spot for herbs, flowers or seasonal vegetables.',
     category: 'garden',
     label: 'Garden',
-    icon: '❀',
     points: ['A defined growing space', 'For flowers, herbs or vegetables'],
-    url: amazonProduct('B0GQRTC4RL'),
+    url: 'https://link.amazon/B0c8KOzYq',
     keywords: 'raised garden bed galvanized planter vegetable herbs flowers',
   },
   {
@@ -109,9 +130,8 @@ const products: Product[] = [
     blurb: 'A tidy set of hand tools for planting, weeding and everyday garden care.',
     category: 'garden',
     label: 'Garden',
-    icon: '✂',
     points: ['Hand tools in one carry bag', 'Handy for beds and planters'],
-    url: amazonProduct('B09F9C3KFS'),
+    url: 'https://link.amazon/B0cWn9ukr',
     keywords: 'garden tool set hand tools trowel gardening gift',
   },
   {
@@ -119,9 +139,8 @@ const products: Product[] = [
     blurb: 'Bring a little order to a suitcase, weekend bag or carry-on.',
     category: 'lifestyle',
     label: 'Lifestyle',
-    icon: '◇',
     points: ['Helps organize travel essentials', 'Useful for trips big and small'],
-    url: amazonProduct('B08S35399Y'),
+    url: 'https://link.amazon/B0dSp1DGs',
     keywords: 'packing cubes luggage organizer suitcase travel',
   },
   {
@@ -129,30 +148,27 @@ const products: Product[] = [
     blurb: 'An easy everyday companion for the desk, the gym and the road.',
     category: 'lifestyle',
     label: 'Lifestyle',
-    icon: '○',
     points: ['Reusable everyday essential', 'Easy to bring along'],
-    url: amazonProduct('B0BZYBSRNF'),
+    url: 'https://link.amazon/B023xhpvn',
     keywords: 'owala freesip insulated stainless steel water bottle reusable hydration',
   },
   {
-    name: 'Govee smart plugs, 4 pack',
-    blurb: 'Simple smart plugs for putting lamps and small appliances on a schedule or voice control.',
+    name: 'Govee Dual Smart Plug, 4 pack',
+    blurb: 'A simple way to start a smart home setup with lamps and small appliances.',
     category: 'lifestyle',
     label: 'Lifestyle',
-    icon: '⚡',
-    points: ['Works with Alexa and Google Assistant per the listing', 'An easy smart home starter'],
-    url: amazonProduct('B08731J1L4'),
-    keywords: 'govee smart plug wifi outlet alexa google home smart home',
+    points: ['15A, WiFi and Bluetooth, 2-in-1 design', 'An easy smart home starter'],
+    url: 'https://link.amazon/B00Pts73c',
+    keywords: 'govee dual smart plug 4 pack wifi bluetooth outlet smart home',
   },
   {
-    name: 'Wireless headphones',
-    blurb: 'A little pocket of focus for commutes, calls and quiet moments.',
+    name: 'Beats Studio Pro over-ear headphones',
+    blurb: 'Over-ear headphones for commutes, calls and quiet moments.',
     category: 'lifestyle',
     label: 'Lifestyle',
-    icon: '♫',
-    points: ['Useful for work and travel', 'A little space to focus'],
-    url: amazonSearch('wireless+noise+cancelling+headphones'),
-    keywords: 'bluetooth noise cancelling headphones audio travel',
+    points: ['40-hour battery per the listing', 'Active noise cancelling per the listing'],
+    url: 'https://link.amazon/B057lh0oH',
+    keywords: 'beats studio pro over-ear headphones anc noise cancelling bluetooth audio travel',
   },
 ];
 
@@ -191,19 +207,35 @@ filters.innerHTML = categories
   )
   .join('');
 
-function productCard(product: Product): string {
+function productArt(product: Product, index: number): string {
+  const inCategory = products.filter(p => p.category === product.category);
+  const scenes = scenePhotos[product.category];
+  const scene = scenes[inCategory.indexOf(product) % scenes.length];
+  const real = Boolean(product.imageUrl);
+  // Real product photos get the product name as alt text; scene photos are decorative.
+  return (
+    '<div class="product-art art-' +
+    product.category +
+    (real ? ' has-product-photo' : '') +
+    '"><img src="' +
+    (product.imageUrl || scene.src) +
+    '" alt="' +
+    (real ? product.name.replace(/"/g, '&quot;') : '') +
+    '" width="1400" height="788" loading="lazy" decoding="async" style="object-position:' +
+    scene.pos +
+    '"><span class="product-category">' +
+    product.label +
+    '</span></div>'
+  );
+}
+
+function productCard(product: Product, index: number): string {
   const points = product.points.map(point => '<li>' + point + '</li>').join('');
   return (
     '<article class="product-card"' +
     (product.id ? ' id="' + product.id + '"' : '') +
     '>' +
-    '<div class="product-art art-' +
-    product.category +
-    '"><span class="product-category">' +
-    product.label +
-    '</span><span class="product-symbol" aria-hidden="true">' +
-    product.icon +
-    '</span></div>' +
+    productArt(product, index) +
     '<div class="product-content"><p class="product-kicker">THE GOOD FIND EDIT</p><h3>' +
     product.name +
     '</h3><p class="product-description">' +
@@ -237,7 +269,7 @@ function render(): void {
     visible = visible.slice().sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  grid.innerHTML = visible.map(productCard).join('');
+  grid.innerHTML = visible.map((p, i) => productCard(p, i)).join('');
   empty.hidden = visible.length > 0;
   count.hidden = visible.length === 0;
   count.textContent =
@@ -331,13 +363,31 @@ const mainContent = document.querySelector<HTMLElement>('main#top');
 const disclosureLine =
   '<div class="callout"><strong>Affiliate disclosure.</strong> As an Amazon Associate I earn from qualifying purchases. Product details, prices and availability are set by Amazon and may change.</div>';
 const pageLinks =
-  '<div class="page-links"><a href="#/home">Home</a><a href="#/outdoor-living">Outdoor Living</a><a href="#/garden">Garden</a><a href="#/lifestyle">Lifestyle</a><a href="#/worth-discovering">Worth Discovering</a></div>';
+  '<div class="page-links"><a href="/home">Home</a><a href="/outdoor-living">Outdoor Living</a><a href="/garden">Garden</a><a href="/lifestyle">Lifestyle</a><a href="/worth-discovering">Worth Discovering</a></div>';
 const birdFeeder = products.find(product => product.id === 'bird-feeder');
+
+const journalLabels: Record<string, string> = {
+  home: 'Home',
+  outdoor: 'Outdoor Living',
+  garden: 'Garden',
+  lifestyle: 'Lifestyle',
+};
+
+function journalLinks(info: PageInfo): string {
+  const label = journalLabels[info.category];
+  const related = articles.filter(article => article.category === label);
+  if (!related.length) return '';
+  return (
+    '<h2>From the journal</h2><div class="page-links">' +
+    related.map(article => '<a href="/blog/' + article.slug + '">' + article.title + '</a>').join('') +
+    '<a href="/blog">All articles</a></div>'
+  );
+}
 
 function categoryPage(info: PageInfo): string {
   const items = products.filter(product => product.category === info.category);
   return (
-    '<p class="crumbs"><a href="#top">The Good Find</a> / ' +
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / ' +
     info.title +
     '</p><h1>' +
     info.headline +
@@ -346,6 +396,7 @@ function categoryPage(info: PageInfo): string {
     '</p><div class="page-grid">' +
     items.map(productCard).join('') +
     '</div>' +
+    journalLinks(info) +
     disclosureLine +
     pageLinks
   );
@@ -353,12 +404,12 @@ function categoryPage(info: PageInfo): string {
 
 function worthPage(): string {
   return (
-    '<p class="crumbs"><a href="#top">The Good Find</a> / Worth Discovering</p>' +
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / Worth Discovering</p>' +
     '<h1>Worth Discovering</h1><hr class="gold-line" />' +
     '<p class="lede">Interesting products, clever inventions and unexpected finds worth a closer look.</p>' +
     '<div class="feature"><div><p class="crumbs">Feature 01</p><h2 style="margin-top:0">Meet the Bird Feeder That Identifies Your Visitors</h2>' +
     '<p class="lede">A smart bird feeder with a camera, so you can enjoy watching birds from your kitchen, patio or garden.</p>' +
-    '<p><a class="button button-primary" href="#/worth-discovering/smart-bird-feeder">Read the feature</a></p></div></div>' +
+    '<p><a class="button button-primary" href="/worth-discovering/smart-bird-feeder">Read the feature</a> <a class="button button-primary" href="/blog/smart-bird-feeder-with-camera">Read the buying guide</a></p></div></div>' +
     disclosureLine +
     pageLinks
   );
@@ -371,7 +422,7 @@ function birdFeederPage(): string {
       '" target="_blank" rel="noopener noreferrer sponsored nofollow">View on Amazon <span aria-hidden="true">↗</span></a></p><p class="affiliate-note">Affiliate link. As an Amazon Associate I earn from qualifying purchases.</p>'
     : '';
   return (
-    '<p class="crumbs"><a href="#top">The Good Find</a> / <a href="#/worth-discovering">Worth Discovering</a> / Smart bird feeder</p>' +
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / <a href="/worth-discovering">Worth Discovering</a> / Smart bird feeder</p>' +
     '<h1>Meet the Bird Feeder That Identifies Your Visitors</h1><hr class="gold-line" />' +
     '<p class="lede">The Birdfy 2 is a smart bird feeder with a built-in camera. The idea is simple: put it where you can see the birds, then enjoy watching them from the kitchen, the patio or the garden.</p>' +
     '<div class="feature"><div><h2 style="margin-top:0">What the Amazon listing says</h2><ul>' +
@@ -390,40 +441,211 @@ function birdFeederPage(): string {
   );
 }
 
+
+
+function setMeta(selector: string, attr: string, value: string): void {
+  let el = document.head.querySelector<HTMLMetaElement>(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    const m = selector.match(/\[(name|property)="([^"]+)"\]/);
+    if (m) el.setAttribute(m[1], m[2]);
+    document.head.appendChild(el);
+  }
+  el.setAttribute(attr, value);
+}
+
+function setPageMeta(path: string, title: string, description: string, image: string, type: string): void {
+  document.title = title;
+  setMeta('meta[name="description"]', 'content', description);
+  setMeta('meta[property="og:title"]', 'content', title);
+  setMeta('meta[property="og:description"]', 'content', description);
+  setMeta('meta[property="og:type"]', 'content', type);
+  setMeta('meta[property="og:image"]', 'content', SITE_URL + image);
+  setMeta('meta[property="og:url"]', 'content', pageUrl(path));
+  setMeta('meta[name="twitter:title"]', 'content', title);
+  setMeta('meta[name="twitter:description"]', 'content', description);
+  setMeta('meta[name="twitter:image"]', 'content', SITE_URL + image);
+  let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    document.head.appendChild(canonical);
+  }
+  canonical.href = pageUrl(path);
+}
+
+function productByName(name: string): Product | undefined {
+  return products.find(product => product.name === name);
+}
+
+function blogIndexPage(): string {
+  const cards = articles
+    .map(
+      article =>
+        '<a class="blog-card" href="/blog/' +
+        article.slug +
+        '"><img src="' +
+        article.image +
+        '" alt="' +
+        article.imageAlt +
+        '" loading="lazy" /><div class="blog-card-body"><p class="blog-kicker">' +
+        article.category +
+        ' · ' +
+        article.readMinutes +
+        ' min read</p><h2>' +
+        article.title +
+        '</h2><p>' +
+        article.description +
+        '</p><span class="blog-more">Read the guide →</span></div></a>',
+    )
+    .join('');
+  return (
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / Blog</p>' +
+    '<h1>The Good Find Journal</h1><hr class="gold-line" />' +
+    '<p class="lede">' +
+    blogIndexIntro +
+    '</p><div class="blog-grid">' +
+    cards +
+    '</div>' +
+    disclosureLine +
+    pageLinks
+  );
+}
+
+function saveButton(path: string, image: string, description: string): string {
+  const href =
+    'https://www.pinterest.com/pin/create/button/?url=' +
+    encodeURIComponent(pageUrl(path)) +
+    '&media=' +
+    encodeURIComponent(SITE_URL + image) +
+    '&description=' +
+    encodeURIComponent(description);
+  return (
+    '<a class="pin-save" href="' +
+    href +
+    '" target="_blank" rel="noopener noreferrer" aria-label="Save this image to Pinterest">Save</a>'
+  );
+}
+
+function articlePage(article: Article): string {
+  const sections = article.sections
+    .map(
+      section =>
+        '<h2>' +
+        section.heading +
+        '</h2>' +
+        section.paragraphs.map(text => '<p>' + text + '</p>').join('') +
+        (section.list ? '<ul>' + section.list.map(item => '<li>' + item + '</li>').join('') + '</ul>' : ''),
+    )
+    .join('');
+  const cards = article.productNames
+    .map(productByName)
+    .filter((product): product is Product => Boolean(product))
+    .map(productCard)
+    .join('');
+  const others = articles
+    .filter(other => other.slug !== article.slug)
+    .map(other => '<a href="/blog/' + other.slug + '">' + other.title + '</a>')
+    .join('');
+  return (
+    '<p class="crumbs"><a href="/#top">The Good Find</a> / <a href="/blog">Blog</a> / ' +
+    article.category +
+    '</p><article class="article"><h1>' +
+    article.title +
+    '</h1><p class="article-meta">' +
+    article.category +
+    ' · ' +
+    article.published +
+    ' · ' +
+    article.readMinutes +
+    ' min read</p><hr class="gold-line" />' +
+    '<div class="callout callout-top"><strong>Affiliate disclosure.</strong> This page contains affiliate links. As an Amazon Associate I earn from qualifying purchases.</div>' +
+    '<figure class="article-figure"><img class="article-image" src="' +
+    article.image +
+    '" alt="' +
+    article.imageAlt +
+    '" />' +
+    saveButton('blog/' + article.slug, article.image, article.imageAlt + '. ' + article.title + ' | ' + SITE_NAME) +
+    '</figure>' +
+    '<p class="lede">' +
+    article.intro +
+    '</p>' +
+    sections +
+    '<h2>' +
+    article.productHeading +
+    '</h2><div class="page-grid article-products">' +
+    cards +
+    '</div></article>' +
+    disclosureLine +
+    '<h2>More from the journal</h2><div class="page-links">' +
+    others +
+    '<a href="/blog">All articles</a></div>'
+  );
+}
+
+function currentPath(): string {
+  return window.location.pathname.replace(/^\/+|\/+$/g, '');
+}
+
 function route(): void {
   if (!view || !mainContent) return;
-  const hash = window.location.hash;
-  if (!hash.startsWith('#/')) {
+  // Old links such as /#/blog/some-slug (every existing Pin) keep working: rewrite them to real paths.
+  const legacy = legacyHashToPath(window.location.hash);
+  if (legacy !== null) {
+    window.history.replaceState(null, '', '/' + legacy);
+  }
+  const path = currentPath();
+  const meta = pageMetaFor(path);
+  const article = path.startsWith('blog/') ? articles.find(item => 'blog/' + item.slug === path) : undefined;
+  let html = '';
+  if (path === '') {
     view.hidden = true;
     mainContent.hidden = false;
-    document.title = 'The Good Find | Thoughtful Finds for Everyday Living';
-    if (hash.length > 1) {
-      const target = document.getElementById(hash.slice(1));
-      if (target) target.scrollIntoView();
-    }
+    setPageMeta('', DEFAULT_TITLE, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, 'website');
+    const target = window.location.hash.length > 1 ? document.getElementById(window.location.hash.slice(1)) : null;
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
     return;
   }
-  const path = hash.slice(2).replace(/\/$/, '');
-  let html = '';
-  let title = 'The Good Find';
-  if (path === 'worth-discovering') {
-    html = worthPage();
-    title = 'Worth Discovering | The Good Find';
-  } else if (path === 'worth-discovering/smart-bird-feeder') {
-    html = birdFeederPage();
-    title = 'Smart Bird Feeder With Camera | The Good Find';
-  } else if (pageInfo[path]) {
-    html = categoryPage(pageInfo[path]);
-    title = pageInfo[path].keywordTitle;
-  } else {
-    html = '<h1>Page not found</h1><p class="lede">That page does not exist yet.</p>' + pageLinks;
-  }
-  view.innerHTML = html;
+  if (path === 'blog') html = blogIndexPage();
+  else if (article) html = articlePage(article);
+  else if (path === 'worth-discovering') html = worthPage();
+  else if (path === 'worth-discovering/smart-bird-feeder') html = birdFeederPage();
+  else if (pageInfo[path]) html = categoryPage(pageInfo[path]);
+  view.innerHTML = html || '<h1>Page not found</h1><p class="lede">That page does not exist yet.</p>' + pageLinks;
   view.hidden = false;
   mainContent.hidden = true;
-  document.title = title;
+  if (meta) setPageMeta(path, meta.title, meta.description, meta.image, meta.type);
+  else {
+    setPageMeta(path, 'Page not found | ' + SITE_NAME, DEFAULT_DESCRIPTION, DEFAULT_IMAGE, 'website');
+    setMeta('meta[name="robots"]', 'content', 'noindex');
+  }
   window.scrollTo(0, 0);
 }
 
-window.addEventListener('hashchange', route);
+function navigate(url: URL): void {
+  window.history.pushState(null, '', url.pathname + url.search + url.hash);
+  route();
+}
+
+// Client-side navigation for internal links, so pages are real URLs without full reloads.
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const link = target.closest<HTMLAnchorElement>('a[href]');
+  if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+  const url = new URL(link.href, window.location.href);
+  if (url.origin !== window.location.origin) return;
+  // Same page, hash only: let the browser scroll natively.
+  if (url.pathname === window.location.pathname && url.hash && url.pathname === '/') return;
+  event.preventDefault();
+  navigate(url);
+});
+
+window.addEventListener('popstate', route);
+// A hash change to an old-style "#/..." route (for example typed into the address bar) is rewritten to a real path.
+window.addEventListener('hashchange', () => {
+  if (legacyHashToPath(window.location.hash) !== null) route();
+});
 route();
